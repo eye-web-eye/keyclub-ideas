@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Keyclub Awards 2026 — Предложить идею</title>
+  <meta name="description" content="Форма для предложений новых номинаций и номинантов премии Keyclub Awards 2026." />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta property="og:title" content="Keyclub Awards 2026 — Идеи и номинанты" />
+  <meta property="og:description" content="Предложи кандидата в любую номинацию или новую номинацию для премии комьюнити." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9b46d' stroke-width='2'%3E%3Ccircle cx='9' cy='12' r='4.5'/%3E%3Cpath d='M13.5 12H21M18 12v3.5M20.5 12v2.5'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css?v=3" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Honeypot anti-spam field -->
+  <div class="honeypot-field" aria-hidden="true">
+    <label for="website_url">Оставьте это поле пустым</label>
+    <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="9" cy="12" r="4.5" stroke="currentColor" stroke-width="1.5" />
+          <path d="M13.5 12H21M18 12V15.5M20.5 12V14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+        </svg>
+        <span class="brand-name">Keyclub Awards</span>
+      </a>
+
+      <nav class="header-actions" aria-label="Навигация">
+        <span class="header-badge mono hide-sm">Сбор идей</span>
+        <button class="nav-link" id="toggle-snow-btn" type="button" title="Включить или выключить снег" aria-pressed="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <line x1="12" y1="2" x2="12" y2="22" />
+            <path d="m20 16-4-4 4-4" />
+            <path d="m4 8 4 4-4 4" />
+            <path d="m16 4-4 4-4-4" />
+            <path d="m8 20 4-4 4 4" />
+          </svg>
+          <span class="hide-sm">Снег</span>
+        </button>
+      </nav>
+    </div>
+    <div class="garland" id="garland" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Banner -->
+    <section class="hero">
+      <div class="hero-media" aria-hidden="true">
+        <img
+          src="./hero-banner.jpg"
+          alt="Keyclub Awards 2026"
+          class="hero-banner-img"
+          fetchpriority="high"
+        />
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="container hero-inner">
+        <p class="hero-meta mono">Зима 2026 · 37 номинаций</p>
+        <h1 class="hero-title">Предложи номинанта</h1>
+        <p class="hero-desc">
+          Приём новых номинаций завершён — мы добавили предложенные вами категории. Теперь здесь можно предлагать кандидатов в любую из 37 номинаций.
+        </p>
+      </div>
+    </section>
+
+    <!-- Submission Section -->
+    <section class="container form-section">
+      <div class="config-warning hidden" id="config-warning" role="status">
+        <strong>Таблица пока не подключена.</strong> Укажи URL веб-приложения Google Apps Script в файле <code class="mono">config.js</code> (инструкция в <code class="mono">README.md</code>).
+      </div>
+
+      <div class="closed-notice" role="status">
+        Приём новых номинаций закрыт. Ниже открыт только сбор кандидатов.
+      </div>
+
+      <div class="mode-tabs hidden" role="tablist" aria-label="Тип заявки">
+        <button type="button" class="mode-tab active" data-mode="nominee" role="tab" aria-selected="true">
+          Предложить номинанта
+        </button>
+        <button type="button" class="mode-tab" data-mode="nomination" role="tab" aria-selected="false" disabled>
+          Предложить номинацию
+        </button>
+      </div>
+
+      <div class="form-card">
+        <form id="idea-form" novalidate>
+          <!-- Section -->
+          <div class="field-group">
+            <label class="field-label">Раздел премии</label>
+            <div class="section-picker" role="radiogroup" aria-label="Раздел премии">
+              <button type="button" class="section-pill active" data-section="diamkey" aria-pressed="true">
+                Комьюнити Диамкея
+              </button>
+              <button type="button" class="section-pill" data-section="keyclub" aria-pressed="false">
+                Keyclub
+              </button>
+            </div>
+          </div>
+
+          <!-- Nominee Mode Fields -->
+          <div id="nominee-fields">
+            <div class="field-group">
+              <label class="field-label" for="nomination-select">Номинация <span class="req">*</span></label>
+              <select id="nomination-select" class="field-control"></select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="nominee-name">Имя или ник номинанта <span class="req">*</span></label>
+              <input
+                type="text"
+                id="nominee-name"
+                class="field-control"
+                maxlength="80"
+                placeholder="Кого вы предлагаете?"
+              />
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="nominee-comment">Почему именно он(а)?</label>
+                <span class="char-counter mono" id="nominee-comment-count">0 / 400</span>
+              </div>
+              <textarea
+                id="nominee-comment"
+                class="field-control field-textarea"
+                rows="3"
+                maxlength="400"
+                placeholder="Коротко: за какой момент, мем, постройку или заслугу (необязательно)"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- New Nomination Mode Fields -->
+          <div id="nomination-fields" class="hidden">
+            <div class="field-group">
+              <label class="field-label" for="idea-title">Название новой номинации <span class="req">*</span></label>
+              <input
+                type="text"
+                id="idea-title"
+                class="field-control"
+                maxlength="80"
+                placeholder="Например: Главный спидраннер года"
+              />
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="idea-comment">Описание и пример номинанта <span class="req">*</span></label>
+                <span class="char-counter mono" id="idea-comment-count">0 / 400</span>
+              </div>
+              <textarea
+                id="idea-comment"
+                class="field-control field-textarea"
+                rows="4"
+                maxlength="400"
+                placeholder="За что вручается номинация и кого можно туда номинировать"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Common Author Field -->
+          <div class="field-group">
+            <label class="field-label" for="author-name">От кого (никнейм)</label>
+            <input
+              type="text"
+              id="author-name"
+              class="field-control"
+              maxlength="48"
+              placeholder="Необязательно — можно оставить пустым"
+            />
+          </div>
+
+          <p class="form-error hidden" id="form-error" role="alert"></p>
+
+          <div class="form-footer">
+            <span class="form-hint">Заявка отправляется напрямую в таблицу организатора</span>
+            <button type="submit" class="btn btn-primary" id="submit-btn">
+              <span id="submit-label">Отправить заявку</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Success state -->
+        <div class="success-panel hidden" id="success-panel">
+          <div class="success-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </div>
+          <h2>Заявка отправлена</h2>
+          <p id="success-desc">Спасибо! Организатор уже видит её в таблице.</p>
+          <button type="button" class="btn btn-secondary" id="send-another-btn">Отправить ещё одну</button>
+        </div>
+      </div>
+
+      <!-- Public list of submitted ideas -->
+      <section class="community-section" id="community-section" aria-label="Уже предложено">
+        <div class="community-head">
+          <div class="community-title-row">
+            <h2>Уже предложено</h2>
+            <span class="mono community-count" id="community-count">—</span>
+          </div>
+          <button type="button" class="refresh-btn" id="refresh-list-btn" title="Обновить список">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            <span>Обновить</span>
+          </button>
+        </div>
+
+        <div class="community-controls">
+          <div class="chip-group" role="tablist" aria-label="Фильтр по типу">
+            <button type="button" class="filter-chip active" data-type-filter="all">Все</button>
+            <button type="button" class="filter-chip" data-type-filter="nominee">Номинанты</button>
+            <button type="button" class="filter-chip" data-type-filter="nomination">Номинации</button>
+          </div>
+          <select id="community-section-filter" class="field-control community-select" aria-label="Фильтр по разделу">
+            <option value="all">Все разделы</option>
+            <option value="Комьюнити Диамкея">Комьюнити Диамкея</option>
+            <option value="Keyclub">Keyclub</option>
+          </select>
+        </div>
+
+        <input
+          type="search"
+          id="community-search"
+          class="field-control community-search"
+          placeholder="Поиск по кандидату или номинации"
+        />
+
+        <div class="community-list" id="community-list">
+          <div class="community-state">Загрузка списка...</div>
+        </div>
+      </section>
+
+      <!-- Recent local submissions -->
+      <section class="recent-section hidden" id="recent-section" aria-label="Ваши недавние заявки">
+        <div class="recent-head">
+          <h2>Отправлено вами</h2>
+          <span class="mono recent-count" id="recent-count">0</span>
+        </div>
+        <div class="recent-list" id="recent-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="9" cy="12" r="4.5" stroke="currentColor" stroke-width="1.5" />
+          <path d="M13.5 12H21M18 12V15.5M20.5 12V14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+        </svg>
+        <span>Keyclub Awards 2026</span>
+      </div>
+      <span class="footer-note mono">Форма сбора идей · Зима 2026</span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="./config.js?v=2"></script>
+  <script src="./app.js?v=3"></script>
+</body>
+</html>
