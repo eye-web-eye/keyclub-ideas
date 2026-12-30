@@ -322,6 +322,15 @@ main {
   font-size: 13px;
 }
 
+.kc-deadline-accent {
+  color: var(--accent);
+}
+
+.section-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .mode-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

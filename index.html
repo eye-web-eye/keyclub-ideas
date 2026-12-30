@@ -16,7 +16,7 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -84,8 +84,8 @@
         <strong>Таблица пока не подключена.</strong> Укажи URL веб-приложения Google Apps Script в файле <code class="mono">config.js</code> (инструкция в <code class="mono">README.md</code>).
       </div>
 
-      <div class="closed-notice" role="status">
-        Приём новых номинаций закрыт. Ниже открыт только сбор кандидатов.
+      <div class="closed-notice" id="deadline-notice" role="status">
+        Приём новых номинаций закрыт. <span class="kc-deadline-accent" id="kc-deadline-note">Приём заявок в раздел Keyclub закроется 30 декабря в 20:00 МСК.</span>
       </div>
 
       <div class="mode-tabs hidden" role="tablist" aria-label="Тип заявки">
@@ -276,6 +276,6 @@
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
   <script src="./config.js?v=2"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>

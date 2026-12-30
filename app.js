@@ -53,6 +53,7 @@
   const COOLDOWN_MS = 15000;
   const MIN_DWELL_MS = 1200;
   const PAGE_LOAD_TS = Date.now();
+  const KEYCLUB_CLOSE_TS = Date.parse('2026-12-30T20:00:00+03:00');
   const RECENT_KEY = 'kc_ideas_recent';
   const LAST_SEND_KEY = 'kc_ideas_last_send';
   const SCRIPT_URL = String(window.KEYCLUB_IDEAS_CONFIG?.scriptUrl || '').trim();
@@ -95,6 +96,7 @@
     communitySearch: document.getElementById('community-search'),
     refreshListBtn: document.getElementById('refresh-list-btn'),
     recentSection: document.getElementById('recent-section'),
+    kcDeadlineNote: document.getElementById('kc-deadline-note'),
     recentCount: document.getElementById('recent-count'),
     recentList: document.getElementById('recent-list'),
     toastStack: document.getElementById('toast-stack')
@@ -146,8 +148,44 @@
     clearError();
   }
 
+  function isKeyclubClosed() {
+    return Date.now() >= KEYCLUB_CLOSE_TS;
+  }
+
+  function formatCountdown(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    const s = String(totalSec % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  }
+
+  function syncKeyclubDeadline() {
+    const closed = isKeyclubClosed();
+    const kcBtn = document.querySelector('.section-pill[data-section="keyclub"]');
+    if (kcBtn) {
+      kcBtn.disabled = closed;
+      kcBtn.textContent = closed ? 'Keyclub (закрыто)' : 'Keyclub';
+    }
+    if (closed && state.section === 'keyclub') {
+      setSection('diamkey');
+    }
+    if (els.kcDeadlineNote) {
+      if (closed) {
+        els.kcDeadlineNote.textContent = 'Приём заявок в раздел Keyclub закрыт. Предложения для Комьюнити Диамкея пока открыты.';
+      } else {
+        const left = KEYCLUB_CLOSE_TS - Date.now();
+        els.kcDeadlineNote.textContent = `Приём заявок в Keyclub закроется сегодня в 20:00 МСК (осталось ${formatCountdown(left)}).`;
+      }
+    }
+  }
+
   function setSection(section) {
     if (!SECTIONS[section]) return;
+    if (section === 'keyclub' && isKeyclubClosed()) {
+      showError('Приём заявок в раздел Keyclub уже закрыт (сегодня в 20:00 МСК).');
+      return;
+    }
     state.section = section;
     document.querySelectorAll('.section-pill').forEach((btn) => {
       const active = btn.dataset.section === state.section;
@@ -313,6 +351,11 @@
 
     const isNominee = true;
     state.mode = 'nominee';
+    if (state.section === 'keyclub' && isKeyclubClosed()) {
+      syncKeyclubDeadline();
+      showError('Приём заявок в раздел Keyclub уже закрыт (сегодня в 20:00 МСК).');
+      return;
+    }
     const sectionLabel = SECTIONS[state.section].label;
     const nominationTitle = isNominee ? els.nominationSelect.value : '';
     const mainValue = (isNominee ? els.nomineeName.value : els.ideaTitle.value).trim();
@@ -487,6 +530,8 @@
     setupGarland();
     renderNominationsSelect();
     renderRecent();
+    syncKeyclubDeadline();
+    setInterval(syncKeyclubDeadline, 1000);
 
     if (!SCRIPT_URL) {
       els.configWarning.classList.remove('hidden');
